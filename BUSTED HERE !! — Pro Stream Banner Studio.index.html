@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUSTED HERE !! — Pro Stream Banner Studio</title>
+  <!-- Tailwind CSS for Studio Controls -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Broadcast Esports Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&family=Teko:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cyan: #00e5ff;
+      --cyan-deep: #008cff;
+      --orange-ember: #ff6b00;
+      --obsidian: #050912;
+      --bezel-bg: #080f1d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #04070e;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       PREVIEW STAGE BACKDROPS
+       ========================================================= */
+    .stage-bg-gameplay {
+      background:
+        radial-gradient(circle at 50% 35%, rgba(0, 140, 255, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(0, 229, 255, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, #070d19 0%, #0a1324 55%, #050811 100%);
+    }
+    .stage-bg-gameplay::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+
+    .stage-bg-checker {
+      background-color: #1a2234;
+      background-image:
+        linear-gradient(45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0f172a 75%),
+        linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+    }
+
+    .stage-bg-chroma {
+      background-color: #00b140;
+    }
+
+    /* =========================================================
+       BOTTOM-DOCKED BROADCAST BANNER SYSTEM
+       ========================================================= */
+    .broadcast-dock {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 178px;
+      pointer-events: none;
+      user-select: none;
+      z-index: 25;
+      overflow: visible;
+    }
+
+    /* Phase 1: Bottom Edge Cyan Laser Ignition Line */
+    .laser-ignition {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent 0%, #00e5ff 20%, #ffffff 50%, #00e5ff 80%, transparent 100%);
+      box-shadow: 0 0 18px #00e5ff, 0 0 36px #008cff;
+      transform: translateX(-50%) scaleX(0);
+      opacity: 0;
+      z-index: 40;
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+
+    .broadcast-dock.phase-ignite .laser-ignition,
+    .broadcast-dock.phase-active .laser-ignition {
+      transform: translateX(-50%) scaleX(1);
+      opacity: 1;
+    }
+
+    .broadcast-dock.phase-active .laser-ignition {
+      opacity: 0.35;
+      transition: opacity 0.5s ease 0.3s;
+    }
+
+    .broadcast-dock.phase-exit .laser-ignition {
+      transform: translateX(-50%) scaleX(0);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.7, 0, 0.84, 0) 0.28s, opacity 0.25s ease 0.35s;
+    }
+
+    /* Main Full-Width Angled Cyber-Bezel Frame */
+    .banner-shell {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 158px;
+      transform: translateY(105%);
+      opacity: 0;
+      transition:
+        transform 0.58s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.28s ease;
+      clip-path: polygon(
+        0 18px,
+        24px 0,
+        calc(50% - 140px) 0,
+        calc(50% - 122px) 10px,
+        calc(50% + 122px) 10px,
+        calc(50% + 140px) 0,
+        calc(100% - 24px) 0,
+        100% 18px,
+        100% 100%,
+        0 100%
+      );
+      background: var(--bezel-bg);
+      box-shadow: 0 -10px 40px rgba(0, 229, 255, 0.22);
+    }
+
+    .broadcast-dock.phase-active .banner-shell {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .broadcast-dock.phase-exit .banner-shell {
+      transform: translateY(108%);
+      opacity: 0;
+      transition:
+        transform 0.48s cubic-bezier(0.7, 0, 0.84, 0) 0.14s,
+        opacity 0.28s ease 0.24s;
+    }
+
+    /* Brief Pro RGB Glitch Flash on Reveal */
+    .broadcast-dock.glitch-hit .banner-shell {
+      animation: rgbGlitch 0.32s steps(2, end) 1;
+    }
+
+    @keyframes rgbGlitch {
+      0% { filter: drop-shadow(-4px 0 0 rgba(255, 0, 80, 0.85)) drop-shadow(4px 0 0 rgba(0, 229, 255, 0.9)) brightness(1.35); transform: translateY(0) translateX(-4px); }
+      35% { filter: drop-shadow(5px 0 0 rgba(0, 229, 255, 0.95)) drop-shadow(-5px 0 0 rgba(255, 0, 80, 0.75)) brightness(1.2); transform: translateY(0) translateX(4px); }
+      70% { filter: drop-shadow(-2px 0 0 rgba(0, 229, 255, 0.8)); transform: translateY(0) translateX(-2px); }
+      100% { filter: none; transform: translateY(0) translateX(0); }
+    }
+
+    /* Glowing Cyan Plasma Top Border SVG */
+    .bezel-border-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .bezel-stroke {
+      animation: borderPulse 2.6s ease-in-out infinite;
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { stroke-opacity: 0.85; filter: drop-shadow(0 0 6px #00e5ff); }
+      50% { stroke-opacity: 1; filter: drop-shadow(0 0 14px #00e5ff); }
+    }
+
+    /* Background Artwork Layer (Procedural Default OR Uploaded Banner) */
+    .banner-bg-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .uploaded-banner-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 38%;
+      transform: scale(1);
+      transition: transform 0.15s ease-out;
+    }
+
+    /* Procedural Cyber-City + BUSTED Background (Default when no image uploaded) */
+    .procedural-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(0, 229, 255, 0.22) 0%, rgba(0, 70, 140, 0.12) 45%, #050912 85%),
+        linear-gradient(90deg, #040812 0%, #09182e 25%, #061428 50%, #0a1b34 75%, #040812 100%);
+    }
+
+    .procedural-watermark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -48%);
+      font-family: 'Teko', sans-serif;
+      font-size: 148px;
+      font-weight: 700;
+      letter-spacing: 14px;
+      line-height: 0.85;
+      color: rgba(0, 229, 255, 0.16);
+      -webkit-text-stroke: 1.5px rgba(0, 229, 255, 0.35);
+      text-shadow: 0 0 36px rgba(0, 229, 255, 0.45);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Readability Tint & Carbon Scanline Overlay */
+    .banner-tint {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(90deg, rgba(4, 8, 18, 0.72) 0%, rgba(4, 8, 18, 0.28) 45%, rgba(4, 8, 18, 0.84) 100%);
+      transition: opacity 0.15s ease;
+    }
+
+    .banner-scanlines {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 3px);
+      pointer-events: none;
+    }
+
+    /* 60fps HTML5 Canvas Particle & Spark Layer */
+    .spark-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Metallic Sheen Sweep */
+    .metallic-sheen {
+      position: absolute;
+      top: 0;
+      left: -45%;
+      width: 32%;
+      height: 100%;
+      z-index: 7;
+      background: linear-gradient(
+        108deg,
+        transparent 0%,
+        rgba(0, 229, 255, 0.06) 35%,
+        rgba(255, 255, 255, 0.22) 50%,
+        rgba(0, 229, 255, 0.06) 65%,
+        transparent 100%
+      );
+      transform: skewX(-24deg);
+      pointer-events: none;
+    }
+
+    .broadcast-dock.phase-active .metallic-sheen {
+      animation: sheenSweep 3.2s ease-in-out 0.7s infinite;
+    }
+
+    @keyframes sheenSweep {
+      0% { left: -45%; }
+      52%, 100% { left: 130%; }
+    }
+
+    /* Razor-thin Hold Countdown Progress Bar */
+    .hold-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(0, 229, 255, 0.15);
+      z-index: 20;
+    }
+
+    .hold-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00e5ff 0%, #ffffff 50%, #ff6b00 100%);
+      box-shadow: 0 0 10px #00e5ff;
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    /* =========================================================
+       LEFT-SIDE EMERGING CHARACTER CUTOUT (OPTIONAL)
+       ========================================================= */
+    .left-char-slot {
+      position: absolute;
+      left: 22px;
+      bottom: 0;
+      width: 182px;
+      height: 196px;
+      z-index: 30;
+      transform: translateX(-135%) scale(0.92);
+      opacity: 0;
+      transition:
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.16s,
+        opacity 0.35s ease 0.16s;
+      filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.65));
+    }
+
+    .broadcast-dock.phase-active .left-char-slot {
+      transform: translateX(0) scale(1);
+      opacity: 1;
+    }
+
+    .broadcast-dock.phase-exit .left-char-slot {
+      transform: translateX(-135%) scale(0.92);
+      opacity: 0;
+      transition:
+        transform 0.45s cubic-bezier(0.64, 0, 0.78, 0) 0.05s,
+        opacity 0.3s ease 0.12s;
+    }
+
+    .left-char-slot.is-hidden {
+      display: none !important;
+    }
+
+    .char-aura {
+      position: absolute;
+      inset: 14px 12px 0 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.5) 0%, rgba(0, 140, 255, 0.18) 55%, transparent 72%);
+      filter: blur(14px);
+      z-index: -1;
+      animation: auraPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.07); opacity: 1; }
+    }
+
+    /* =========================================================
+       INFO PLATES CASCADE (YOUTUBE + INSTAGRAM)
+       ========================================================= */
+    .info-plates-wrap {
+      position: relative;
+      z-index: 18;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 36px 10px 218px;
+      gap: 20px;
+      transition: padding-left 0.25s ease;
+    }
+
+    .info-plates-wrap.no-char {
+      padding-left: 42px;
+    }
+
+    /* Left Plate: YouTube Channel + Pulsing LIVE Pill */
+    .yt-plate {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 24px 10px 16px;
+      background: linear-gradient(105deg, rgba(6, 13, 26, 0.92) 0%, rgba(11, 24, 46, 0.84) 100%);
+      border-left: 4px solid #ff1e1e;
+      border-top: 1px solid rgba(0, 229, 255, 0.35);
+      border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+      transform: translateX(-36px);
+      opacity: 0;
+      transition:
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.48s,
+        opacity 0.38s ease 0.48s;
+    }
+
+    .broadcast-dock.phase-active .yt-plate {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .broadcast-dock.phase-exit .yt-plate {
+      transform: translateX(-32px);
+      opacity: 0;
+      transition: transform 0.28s ease, opacity 0.22s ease;
+    }
+
+    .yt-icon-box {
+      width: 46px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff2424 0%, #bd0000 100%);
+      box-shadow: 0 0 16px rgba(255, 30, 30, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(255, 24, 24, 0.18);
+      border: 1px solid rgba(255, 45, 45, 0.65);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #ff5757;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff2a2a;
+      box-shadow: 0 0 8px #ff2a2a;
+      animation: liveBlink 1.1s ease-in-out infinite;
+    }
+
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .yt-channel-text {
+      font-family: 'Teko', sans-serif;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 0.82;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(0, 229, 255, 0.8),
+        0 2px 0 rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    /* Right Plate: Instagram Handle */
+    .ig-plate {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 22px 12px 18px;
+      background: linear-gradient(105deg, rgba(6, 13, 26, 0.92) 0%, rgba(13, 26, 48, 0.86) 100%);
+      border-right: 4px solid var(--cyan);
+      border-top: 1px solid rgba(0, 229, 255, 0.4);
+      border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+      clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%, 0 16px);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+      transform: translateX(36px);
+      opacity: 0;
+      transition:
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.64s,
+        opacity 0.38s ease 0.64s;
+    }
+
+    .broadcast-dock.phase-active .ig-plate {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .broadcast-dock.phase-exit .ig-plate {
+      transform: translateX(32px);
+      opacity: 0;
+      transition: transform 0.28s ease, opacity 0.22s ease;
+    }
+
+    .ig-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+      box-shadow: 0 0 14px rgba(220, 39, 67, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ig-kicker {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #00e5ff;
+      line-height: 1;
+    }
+
+    .ig-handle-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #f0fdff;
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    /* Responsive Scaling for Smaller Preview Screens */
+    @media (max-width: 1024px) {
+      .broadcast-dock { height: 140px; }
+      .banner-shell { height: 124px; }
+      .left-char-slot { width: 138px; height: 148px; left: 12px; }
+      .info-plates-wrap { padding: 10px 20px 8px 158px; }
+      .info-plates-wrap.no-char { padding-left: 24px; }
+      .yt-channel-text { font-size: 36px; }
+      .ig-handle-text { font-size: 14px; }
+      .procedural-watermark { font-size: 100px; }
+    }
+
+    @media (max-width: 640px) {
+      .broadcast-dock { height: 106px; }
+      .banner-shell { height: 94px; }
+      .left-char-slot { width: 96px; height: 104px; left: 6px; }
+      .info-plates-wrap { padding: 6px 10px 6px 108px; gap: 8px; }
+      .info-plates-wrap.no-char { padding-left: 12px; }
+      .yt-plate, .ig-plate { padding: 6px 10px; gap: 8px; }
+      .yt-icon-box { width: 30px; height: 22px; }
+      .ig-icon-box { width: 24px; height: 24px; }
+      .yt-channel-text { font-size: 24px; }
+      .ig-handle-text { font-size: 11px; }
+      .live-pill, .ig-kicker { display: none; }
+      .procedural-watermark { font-size: 64px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       TOP FLOATING STUDIO CONTROL BAR (EXCLUDED FROM OBS EXPORT)
+       ========================================================= -->
+  <header class="w-full bg-slate-950/90 border-b border-cyan-500/20 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Studio Brand + Live Phase Status -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_14px_rgba(0,229,255,0.25)]">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white tracking-wide flex items-center gap-2">
+            BUSTED HERE !!
+            <span class="hidden sm:inline-block text-[11px] font-semibold text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2 py-0.5 rounded-full">Pro Stream Banner Studio</span>
+          </h1>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span id="phaseDot" class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span id="phaseLabel" class="font-semibold text-cyan-300">IGNITION</span>
+            <span id="phaseTimer" class="font-mono text-slate-400"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Prominent Upload Banner Image Button -->
+        <label class="px-3.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs sm:text-sm font-bold border border-amber-400/40 transition flex items-center gap-1.5 cursor-pointer shadow-[0_0_12px_rgba(245,158,11,0.18)]">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Upload Banner Image
+          <input id="bannerUploadInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+        </label>
+
+        <button id="btnReplay" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Replay
+        </button>
+
+        <button id="btnLock" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Lock Visible</span>
+        </button>
+
+        <button id="btnToggleDrawer" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs sm:text-sm font-semibold border border-cyan-500/30 transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          Customize
+        </button>
+
+        <button id="btnDownload" class="px-4 py-2 rounded-lg bg-gradient-to-r from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 text-slate-950 text-xs sm:text-sm font-extrabold shadow-[0_0_20px_rgba(0,229,255,0.4)] transition flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download OBS Overlay (.html)
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Studio Customization Drawer -->
+    <div id="settingsDrawer" class="w-full bg-slate-900/90 border-t border-slate-800/90">
+      <div class="max-w-7xl mx-auto px-4 py-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <!-- Column 1: Banner Framing -->
+        <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-cyan-300 uppercase tracking-wider text-[11px]">Banner Framing</span>
+            <button id="btnResetBanner" class="hidden text-[11px] text-rose-400 hover:text-rose-300 font-semibold cursor-pointer">Reset Default</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 w-16">Zoom</span>
+            <input id="bannerZoom" type="range" min="100" max="220" value="100" class="flex-1 accent-cyan-400 cursor-pointer" />
+            <span id="zoomVal" class="font-mono text-cyan-300 w-9 text-right">100%</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 w-16">Vertical</span>
+            <input id="bannerPosY" type="range" min="0" max="100" value="38" class="flex-1 accent-cyan-400 cursor-pointer" />
+            <span id="posYVal" class="font-mono text-cyan-300 w-9 text-right">38%</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-400 w-16">Dark Tint</span>
+            <input id="bannerTint" type="range" min="0" max="90" value="65" class="flex-1 accent-cyan-400 cursor-pointer" />
+            <span id="tintVal" class="font-mono text-cyan-300 w-9 text-right">65%</span>
+          </div>
+        </div>
+
+        <!-- Column 2: Left Character -->
+        <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-cyan-300 uppercase tracking-wider text-[11px]">Left Character</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input id="toggleLeftChar" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5 cursor-pointer" />
+              <span class="text-slate-200 font-semibold">Show</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <label class="flex-1 text-center px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 cursor-pointer transition">
+              Upload Character PNG
+              <input id="charUploadInput" type="file" accept="image/png,image/webp" class="hidden" />
+            </label>
+            <button id="btnResetChar" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-900 text-rose-200 font-semibold border border-rose-500/30 cursor-pointer">Reset</button>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-snug">Turn OFF if your uploaded banner already has your character centered.</p>
+        </div>
+
+        <!-- Column 3: Live Text -->
+        <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 space-y-2">
+          <span class="font-bold text-cyan-300 uppercase tracking-wider text-[11px] block">Live Stream Text</span>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-0.5">YouTube Channel</label>
+            <input id="ytTextInput" type="text" value="BUSTED HERE !!" class="w-full px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-white font-semibold focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-0.5">Instagram ID</label>
+            <input id="igTextInput" type="text" value="busted.plys_" class="w-full px-2.5 py-1 rounded-md bg-slate-900 border border-slate-700 text-cyan-200 font-mono focus:outline-none focus:border-cyan-400" />
+          </div>
+        </div>
+
+        <!-- Column 4: Timing & Backdrop -->
+        <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800 space-y-2">
+          <span class="font-bold text-cyan-300 uppercase tracking-wider text-[11px] block">Timing & Backdrop</span>
+          <div class="flex items-center gap-2">
+            <label class="text-slate-400">Hold:</label>
+            <input id="holdInput" type="number" min="1" max="30" step="0.5" value="5" class="w-14 px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyan-300 font-mono text-center" />
+            <label class="text-slate-400 ml-1">Repeat:</label>
+            <input id="cooldownInput" type="number" min="1" max="600" step="1" value="4" class="w-14 px-1.5 py-1 rounded bg-slate-900 border border-slate-700 text-cyan-300 font-mono text-center" />
+          </div>
+          <div class="flex items-center gap-1">
+            <button data-cd="4" class="cd-preset flex-1 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold cursor-pointer">4s</button>
+            <button data-cd="30" class="cd-preset flex-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">30s</button>
+            <button data-cd="60" class="cd-preset flex-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">60s</button>
+            <button data-cd="120" class="cd-preset flex-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">120s</button>
+          </div>
+          <div class="flex items-center gap-1 pt-0.5">
+            <button data-bg="gameplay" class="bg-toggle-btn flex-1 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold cursor-pointer">Dark</button>
+            <button data-bg="checker" class="bg-toggle-btn flex-1 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700 cursor-pointer">Grid</button>
+            <button data-bg="chroma" class="bg-toggle-btn flex-1 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700 cursor-pointer">Green</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       16:9 LIVE STREAM PREVIEW CANVAS
+       ========================================================= -->
+  <main class="flex-1 flex flex-col items-center justify-center p-3 sm:p-5">
+    <div id="previewStage" class="stage-bg-gameplay relative w-full max-w-6xl aspect-video rounded-2xl border border-cyan-500/25 shadow-[0_24px_70px_rgba(0,0,0,0.88)] overflow-hidden">
+      <!-- Preview Safe-Frame Tag -->
+      <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/55 border border-white/10 text-[11px] font-mono text-slate-400 pointer-events-none z-10">
+        16:9 STREAM CANVAS (1920 × 1080)
+      </div>
+
+      <!-- =====================================================
+           FULL-WIDTH BOTTOM-DOCKED ESPORTS BANNER
+           ===================================================== -->
+      <div id="broadcastDock" class="broadcast-dock">
+        <!-- Phase 1: Bottom Edge Cyan Laser Ignition -->
+        <div class="laser-ignition"></div>
+
+        <!-- Optional Left-Side Emerging Character -->
+        <div id="leftCharSlot" class="left-char-slot">
+          <div class="char-aura"></div>
+          <!-- Stylized Vector Avatar -->
+          <svg id="defaultCharSvg" class="w-full h-full object-contain object-bottom block" viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="cFlame" x1="110" y1="10" x2="110" y2="235" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.95" />
+                <stop offset="60%" stop-color="#008CFF" stop-opacity="0.5" />
+                <stop offset="100%" stop-color="#002D5A" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="cHair" x1="110" y1="20" x2="110" y2="95" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="55%" stop-color="#DCE6F2" />
+                <stop offset="100%" stop-color="#8FA3B8" />
+              </linearGradient>
+              <linearGradient id="cSkin" x1="110" y1="80" x2="110" y2="155" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F2C2A2" />
+                <stop offset="100%" stop-color="#C88D6B" />
+              </linearGradient>
+              <linearGradient id="cMask" x1="78" y1="95" x2="142" y2="132" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7F1D1D" />
+                <stop offset="50%" stop-color="#450A0A" />
+                <stop offset="100%" stop-color="#240404" />
+              </linearGradient>
+              <pattern id="cStripes" width="16" height="20" patternUnits="userSpaceOnUse">
+                <rect width="8" height="20" fill="#E6F4F8" />
+                <rect x="8" width="8" height="20" fill="#4FA3B8" />
+              </pattern>
+              <filter id="cGlow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <path d="M50 225 C28 180, 40 125, 65 95 C55 70, 75 38, 108 18 C118 35, 138 25, 148 48 C172 68, 178 108, 166 142 C182 168, 176 200, 165 235 Z" fill="url(#cFlame)" opacity="0.68" />
+            <path d="M32 240 L46 168 C50 150, 72 140, 92 136 L128 136 C148 140, 170 150, 174 168 L188 240 Z" fill="url(#cStripes)" stroke="#0D2C3A" stroke-width="2.5" />
+            <path d="M92 126 L128 126 L124 156 L110 170 L96 156 Z" fill="url(#cSkin)" />
+            <path d="M92 134 L76 146 L98 168 L108 166 L94 146 Z" fill="#DDF2F7" stroke="#235C6E" stroke-width="2" />
+            <path d="M128 134 L144 146 L122 168 L112 166 L126 146 Z" fill="#DDF2F7" stroke="#235C6E" stroke-width="2" />
+            <line x1="110" y1="168" x2="110" y2="240" stroke="#1E4B5A" stroke-width="2.5" />
+            <circle cx="110" cy="188" r="3" fill="#B8DCE6" stroke="#1E4B5A" stroke-width="1.2" />
+            <circle cx="110" cy="214" r="3" fill="#B8DCE6" stroke="#1E4B5A" stroke-width="1.2" />
+            <path d="M78 78 C78 55, 142 55, 142 78 L140 112 C138 128, 122 138, 110 138 C98 138, 82 128, 80 112 Z" fill="url(#cSkin)" />
+            <path d="M79 98 Q110 105 141 98 L138 118 C134 130, 120 138, 110 138 C100 138, 86 130, 82 118 Z" fill="url(#cMask)" stroke="#1A0406" stroke-width="1.8" />
+            <path d="M84 108 Q110 114 136 108" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" />
+            <path d="M87 117 Q110 123 133 117" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" />
+            <line x1="122" y1="122" x2="130" y2="132" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M74 80 Q110 86 146 80 L144 96 Q110 101 76 96 Z" fill="#0F172A" stroke="#000" stroke-width="1.8" />
+            <path d="M86 87 L103 89 L99 93 L85 91 Z" fill="#00E5FF" filter="url(#cGlow)" />
+            <path d="M134 87 L117 89 L121 93 L135 91 Z" fill="#00E5FF" filter="url(#cGlow)" />
+            <path d="M76 85 L58 76 L64 72 L46 62" stroke="#00E5FF" stroke-width="2.2" stroke-linecap="round" filter="url(#cGlow)" />
+            <path d="M144 85 L162 76 L156 72 L174 62" stroke="#00E5FF" stroke-width="2.2" stroke-linecap="round" filter="url(#cGlow)" />
+            <path d="M72 84 C64 68, 72 48, 86 42 L80 28 C94 34, 102 22, 114 14 C116 26, 128 24, 138 34 C148 40, 154 58, 148 78 L144 84 C140 70, 130 62, 120 60 L126 78 C116 74, 108 66, 102 60 L96 82 C88 74, 82 68, 78 72 Z" fill="url(#cHair)" stroke="#64748B" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M96 42 L112 22 L114 48 Z" fill="#FFFFFF" opacity="0.85" />
+          </svg>
+          <img id="customCharImg" class="hidden w-full h-full object-contain object-bottom rounded-xl" alt="Custom Character" />
+        </div>
+
+        <!-- Main Full-Width Cyber-Bezel Banner Shell -->
+        <div class="banner-shell">
+          <!-- Background Artwork Layer -->
+          <div class="banner-bg-layer">
+            <div id="proceduralBg" class="procedural-bg">
+              <div class="procedural-watermark">BUSTED</div>
+            </div>
+            <img id="uploadedBannerImg" class="uploaded-banner-img hidden" alt="Uploaded Banner" />
+          </div>
+
+          <!-- Readability Tint & Scanlines -->
+          <div id="bannerTintLayer" class="banner-tint"></div>
+          <div class="banner-scanlines"></div>
+
+          <!-- 60fps Canvas Sparks & Lightning Layer -->
+          <canvas id="sparkCanvas" class="spark-canvas"></canvas>
+
+          <!-- Metallic Sheen Sweep -->
+          <div class="metallic-sheen"></div>
+
+          <!-- Glowing Cyber-Bezel Top Outline -->
+          <svg class="bezel-border-svg" viewBox="0 0 1920 158" preserveAspectRatio="none">
+            <polyline class="bezel-stroke" points="0,18 24,0 820,0 838,10 1082,10 1100,0 1896,0 1920,18" fill="none" stroke="#00e5ff" stroke-width="3" />
+          </svg>
+
+          <!-- Info Plates Cascade -->
+          <div id="infoPlatesWrap" class="info-plates-wrap">
+            <!-- YouTube Channel Plate -->
+            <div class="yt-plate">
+              <div class="yt-icon-box">
+                <svg width="24" height="17" viewBox="0 0 24 17" fill="none">
+                  <path d="M9.6 12.2V4.8L16.2 8.5L9.6 12.2Z" fill="#FFFFFF" />
+                </svg>
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+                  <span class="text-[10px] font-bold tracking-[0.2em] text-cyan-300/80 uppercase" style="font-family:'Rajdhani',sans-serif;">YOUTUBE GAMING</span>
+                </div>
+                <div id="ytChannelDisplay" class="yt-channel-text">BUSTED HERE !!</div>
+              </div>
+            </div>
+
+            <!-- Instagram Plate -->
+            <div class="ig-plate">
+              <div class="ig-icon-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              </div>
+              <div>
+                <div class="ig-kicker">FOLLOW ON INSTAGRAM</div>
+                <div id="igHandleDisplay" class="ig-handle-text">busted.plys_</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Razor-Thin Hold Countdown Progress Bar -->
+          <div class="hold-progress-track">
+            <div id="holdProgressFill" class="hold-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Toast / OBS Tip Bar -->
+    <div class="w-full max-w-6xl mt-3 px-4 py-2.5 rounded-xl bg-slate-900/65 border border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <div>
+        <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-semibold border border-cyan-500/30 mr-2">OBS Setup</span>
+        Upload your BUSTED banner above, frame it with <strong class="text-slate-200">Lock Visible</strong>, then click <strong class="text-cyan-300">Download OBS Overlay (.html)</strong> &rarr; Add as <strong class="text-slate-200">Browser Source (1920×1080)</strong>.
+      </div>
+      <span id="toastMsg" class="text-cyan-300 font-semibold opacity-0 transition-opacity duration-300"></span>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // DOM REFERENCES & STATE
+    // =========================================================
+    const dock = document.getElementById('broadcastDock');
+    const previewStage = document.getElementById('previewStage');
+    const settingsDrawer = document.getElementById('settingsDrawer');
+    const phaseDot = document.getElementById('phaseDot');
+    const phaseLabel = document.getElementById('phaseLabel');
+    const phaseTimer = document.getElementById('phaseTimer');
+    const holdProgressFill = document.getElementById('holdProgressFill');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // Banner & Character elements
+    const proceduralBg = document.getElementById('proceduralBg');
+    const uploadedBannerImg = document.getElementById('uploadedBannerImg');
+    const bannerTintLayer = document.getElementById('bannerTintLayer');
+    const leftCharSlot = document.getElementById('leftCharSlot');
+    const infoPlatesWrap = document.getElementById('infoPlatesWrap');
+    const defaultCharSvg = document.getElementById('defaultCharSvg');
+    const customCharImg = document.getElementById('customCharImg');
+
+    // Controls
+    const bannerUploadInput = document.getElementById('bannerUploadInput');
+    const btnResetBanner = document.getElementById('btnResetBanner');
+    const bannerZoom = document.getElementById('bannerZoom');
+    const bannerPosY = document.getElementById('bannerPosY');
+    const bannerTint = document.getElementById('bannerTint');
+    const zoomVal = document.getElementById('zoomVal');
+    const posYVal = document.getElementById('posYVal');
+    const tintVal = document.getElementById('tintVal');
+    const toggleLeftChar = document.getElementById('toggleLeftChar');
+    const charUploadInput = document.getElementById('charUploadInput');
+    const btnResetChar = document.getElementById('btnResetChar');
+    const ytTextInput = document.getElementById('ytTextInput');
+    const igTextInput = document.getElementById('igTextInput');
+    const ytChannelDisplay = document.getElementById('ytChannelDisplay');
+    const igHandleDisplay = document.getElementById('igHandleDisplay');
+    const holdInput = document.getElementById('holdInput');
+    const cooldownInput = document.getElementById('cooldownInput');
+    const btnLock = document.getElementById('btnLock');
+
+    let uploadedBannerDataUrl = null;
+    let customCharDataUrl = null;
+    let isLocked = false;
+    let timers = [];
+    let countdownInt = null;
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('opacity-0');
+      setTimeout(() => toastMsg.classList.add('opacity-0'), 3200);
+    }
+
+    function getHoldMs() {
+      const v = parseFloat(holdInput.value);
+      return (isNaN(v) || v < 1 ? 5 : v) * 1000;
+    }
+
+    function getCooldownMs() {
+      const v = parseFloat(cooldownInput.value);
+      return (isNaN(v) || v < 1 ? 4 : v) * 1000;
+    }
+
+    // =========================================================
+    // 60FPS HTML5 CANVAS EMBER SPARKS ENGINE
+    // =========================================================
+    const canvas = document.getElementById('sparkCanvas');
+    const ctx = canvas.getContext('2d');
+    let sparks = [];
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width));
+      canvas.height = Math.max(1, Math.floor(rect.height));
+    }
+
+    function createSpark() {
+      const isCyan = Math.random() > 0.28;
+      return {
+        x: Math.random() * canvas.width,
+        y: canvas.height + Math.random() * 20,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: -(0.6 + Math.random() * 1.6),
+        size: 1.2 + Math.random() * 2.4,
+        alpha: 0.4 + Math.random() * 0.6,
+        color: isCyan ? '#00e5ff' : '#ff7b00'
+      };
+    }
+
+    function initSparks() {
+      sparks = Array.from({ length: 42 }, () => {
+        const s = createSpark();
+        s.y = Math.random() * canvas.height;
+        return s;
+      });
+    }
+
+    function animateSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.alpha -= 0.004;
+        if (s.y < -10 || s.alpha <= 0) {
+          sparks[i] = createSpark();
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = s.color;
+        ctx.shadowColor = s.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animateSparks);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // =========================================================
+    // BROADCAST ANIMATION TIMELINE ENGINE
+    // =========================================================
+    function clearTimeline() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+      if (countdownInt) {
+        clearInterval(countdownInt);
+        countdownInt = null;
+      }
+    }
+
+    function setPhaseUI(label, dotClass, ms) {
+      phaseLabel.textContent = label;
+      phaseDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+      if (countdownInt) clearInterval(countdownInt);
+      if (ms && ms > 0) {
+        let rem = ms / 1000;
+        phaseTimer.textContent = `(${rem.toFixed(1)}s)`;
+        countdownInt = setInterval(() => {
+          rem = Math.max(0, rem - 0.1);
+          phaseTimer.textContent = `(${rem.toFixed(1)}s)`;
+          if (rem <= 0) clearInterval(countdownInt);
+        }, 100);
+      } else {
+        phaseTimer.textContent = '';
+      }
+    }
+
+    function runBroadcastCycle() {
+      clearTimeline();
+      if (isLocked) {
+        dock.classList.remove('phase-exit', 'glitch-hit');
+        dock.classList.add('phase-ignite', 'phase-active');
+        holdProgressFill.style.transition = 'none';
+        holdProgressFill.style.transform = 'scaleX(1)';
+        setPhaseUI('LOCKED VISIBLE', 'bg-amber-400', 0);
+        return;
+      }
+
+      const holdMs = getHoldMs();
+      const cooldownMs = getCooldownMs();
+
+      // Reset
+      dock.classList.remove('phase-ignite', 'phase-active', 'phase-exit', 'glitch-hit');
+      holdProgressFill.style.transition = 'none';
+      holdProgressFill.style.transform = 'scaleX(1)';
+      void dock.offsetWidth;
+
+      // 1. Ignition (0.0s - 0.35s)
+      setPhaseUI('IGNITION', 'bg-cyan-400 animate-pulse', 350);
+      dock.classList.add('phase-ignite');
+
+      // 2. Reveal + Glitch Flash (0.3s)
+      timers.push(setTimeout(() => {
+        dock.classList.add('phase-active', 'glitch-hit');
+        setPhaseUI('REVEAL', 'bg-cyan-300 animate-pulse', 650);
+      }, 300));
+
+      timers.push(setTimeout(() => {
+        dock.classList.remove('glitch-hit');
+      }, 650));
+
+      // 3. Hold Phase (starts at 0.95s, lasts holdMs)
+      timers.push(setTimeout(() => {
+        setPhaseUI('HOLD', 'bg-emerald-400 animate-pulse', holdMs);
+        holdProgressFill.style.transition = `transform ${holdMs}ms linear`;
+        holdProgressFill.style.transform = 'scaleX(0)';
+      }, 950));
+
+      // 4. Exit Retraction
+      timers.push(setTimeout(() => {
+        setPhaseUI('EXITING', 'bg-amber-400', 750);
+        dock.classList.remove('phase-active');
+        dock.classList.add('phase-exit');
+      }, 950 + holdMs));
+
+      // 5. Cooldown
+      timers.push(setTimeout(() => {
+        dock.classList.remove('phase-ignite', 'phase-exit');
+        setPhaseUI('COOLDOWN', 'bg-slate-500', cooldownMs);
+      }, 950 + holdMs + 750));
+
+      // Loop
+      timers.push(setTimeout(() => {
+        runBroadcastCycle();
+      }, 950 + holdMs + 750 + cooldownMs));
+    }
+
+    // =========================================================
+    // STUDIO CONTROLS WIRING
+    // =========================================================
+    document.getElementById('btnReplay').addEventListener('click', () => {
+      if (isLocked) toggleLockMode();
+      runBroadcastCycle();
+      showToast('Replaying broadcast sequence...');
+    });
+
+    function toggleLockMode() {
+      isLocked = !isLocked;
+      if (isLocked) {
+        btnLock.className = 'px-3 py-2 rounded-lg bg-amber-500/20 text-amber-300 text-xs sm:text-sm font-bold border border-amber-400/50 transition flex items-center gap-1.5 cursor-pointer';
+        btnLock.querySelector('span').textContent = 'Unlock Loop';
+        runBroadcastCycle();
+        showToast('Banner locked on screen for framing');
+      } else {
+        btnLock.className = 'px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 transition flex items-center gap-1.5 cursor-pointer';
+        btnLock.querySelector('span').textContent = 'Lock Visible';
+        runBroadcastCycle();
+      }
+    }
+    btnLock.addEventListener('click', toggleLockMode);
+
+    document.getElementById('btnToggleDrawer').addEventListener('click', () => {
+      settingsDrawer.classList.toggle('hidden');
+    });
+
+    // Upload Banner Image
+    bannerUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploadedBannerDataUrl = ev.target.result;
+        uploadedBannerImg.src = uploadedBannerDataUrl;
+        uploadedBannerImg.classList.remove('hidden');
+        proceduralBg.classList.add('hidden');
+        btnResetBanner.classList.remove('hidden');
+        showToast('Custom BUSTED banner loaded!');
+        if (!isLocked) runBroadcastCycle();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    btnResetBanner.addEventListener('click', () => {
+      uploadedBannerDataUrl = null;
+      uploadedBannerImg.src = '';
+      uploadedBannerImg.classList.add('hidden');
+      proceduralBg.classList.remove('hidden');
+      btnResetBanner.classList.add('hidden');
+      bannerUploadInput.value = '';
+      showToast('Restored default cyber banner');
+    });
+
+    // Banner Framing Sliders
+    function updateBannerFraming() {
+      const z = bannerZoom.value;
+      const y = bannerPosY.value;
+      const t = bannerTint.value;
+      zoomVal.textContent = `${z}%`;
+      posYVal.textContent = `${y}%`;
+      tintVal.textContent = `${t}%`;
+      uploadedBannerImg.style.transform = `scale(${z / 100})`;
+      uploadedBannerImg.style.objectPosition = `50% ${y}%`;
+      bannerTintLayer.style.opacity = (t / 100).toFixed(2);
+    }
+    bannerZoom.addEventListener('input', updateBannerFraming);
+    bannerPosY.addEventListener('input', updateBannerFraming);
+    bannerTint.addEventListener('input', updateBannerFraming);
+
+    // Left Character Toggle & Upload
+    toggleLeftChar.addEventListener('change', () => {
+      if (toggleLeftChar.checked) {
+        leftCharSlot.classList.remove('is-hidden');
+        infoPlatesWrap.classList.remove('no-char');
+      } else {
+        leftCharSlot.classList.add('is-hidden');
+        infoPlatesWrap.classList.add('no-char');
+      }
+    });
+
+    charUploadInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        customCharDataUrl = ev.target.result;
+        customCharImg.src = customCharDataUrl;
+        customCharImg.classList.remove('hidden');
+        defaultCharSvg.classList.add('hidden');
+        btnResetChar.classList.remove('hidden');
+        toggleLeftChar.checked = true;
+        leftCharSlot.classList.remove('is-hidden');
+        infoPlatesWrap.classList.remove('no-char');
+        showToast('Custom character PNG loaded!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    btnResetChar.addEventListener('click', () => {
+      customCharDataUrl = null;
+      customCharImg.src = '';
+      customCharImg.classList.add('hidden');
+      defaultCharSvg.classList.remove('hidden');
+      btnResetChar.classList.add('hidden');
+      charUploadInput.value = '';
+      showToast('Restored default cyber character');
+    });
+
+    // Live Text Inputs
+    ytTextInput.addEventListener('input', () => {
+      ytChannelDisplay.textContent = ytTextInput.value.trim() || 'BUSTED HERE !!';
+    });
+    igTextInput.addEventListener('input', () => {
+      igHandleDisplay.textContent = igTextInput.value.trim() || 'busted.plys_';
+    });
+
+    // Cooldown Presets
+    document.querySelectorAll('.cd-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cooldownInput.value = btn.dataset.cd;
+        document.querySelectorAll('.cd-preset').forEach(b => {
+          b.className = 'cd-preset flex-1 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer';
+        });
+        btn.className = 'cd-preset flex-1 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold cursor-pointer';
+        showToast(`Repeat cooldown set to ${btn.dataset.cd}s`);
+      });
+    });
+
+    // Preview Backdrop Switcher
+    document.querySelectorAll('.bg-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bg-toggle-btn').forEach(b => {
+          b.className = 'bg-toggle-btn flex-1 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700 cursor-pointer';
+        });
+        btn.className = 'bg-toggle-btn flex-1 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-semibold cursor-pointer';
+        previewStage.classList.remove('stage-bg-gameplay', 'stage-bg-checker', 'stage-bg-chroma');
+        previewStage.classList.add(`stage-bg-${btn.dataset.bg}`);
+      });
+    });
+
+    // =========================================================
+    // 1-CLICK STANDALONE OBS OVERLAY (.HTML) EXPORTER
+    // =========================================================
+    document.getElementById('btnDownload').addEventListener('click', () => {
+      const holdMs = getHoldMs();
+      const cooldownMs = getCooldownMs();
+      const showChar = toggleLeftChar.checked;
+      const ytText = (ytTextInput.value.trim() || 'BUSTED HERE !!').replace(/</g, '&lt;');
+      const igText = (igTextInput.value.trim() || 'busted.plys_').replace(/</g, '&lt;');
+      const zoomScale = (bannerZoom.value / 100).toFixed(2);
+      const posY = bannerPosY.value;
+      const tintOp = (bannerTint.value / 100).toFixed(2);
+
+      const bgMarkup = uploadedBannerDataUrl
+        ? `<img class="uploaded-banner-img" src="${uploadedBannerDataUrl}" style="transform:scale(${zoomScale});object-position:50% ${posY}%;" alt="Banner" />`
+        : `<div class="procedural-bg"><div class="procedural-watermark">BUSTED</div></div>`;
+
+      const charMarkup = showChar
+        ? `<div class="left-char-slot"><div class="char-aura"></div>${
+            customCharDataUrl
+              ? `<img class="w-full h-full object-contain object-bottom rounded-xl" src="${customCharDataUrl}" alt="Character" />`
+              : defaultCharSvg.outerHTML.replace('id="defaultCharSvg" ', '')
+          }</div>`
+        : '';
+
+      const obsHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BUSTED HERE !! — OBS Bottom Banner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&family=Teko:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --cyan: #00e5ff; --bezel-bg: #080f1d; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: transparent !important; overflow: hidden; }
+    .broadcast-dock { position: fixed; left: 0; right: 0; bottom: 0; height: 184px; pointer-events: none; user-select: none; }
+    .laser-ignition { position: absolute; left: 50%; bottom: 0; width: 100%; height: 4px; background: linear-gradient(90deg, transparent 0%, #00e5ff 20%, #fff 50%, #00e5ff 80%, transparent 100%); box-shadow: 0 0 18px #00e5ff, 0 0 36px #008cff; transform: translateX(-50%) scaleX(0); opacity: 0; z-index: 40; transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease; }
+    .broadcast-dock.phase-ignite .laser-ignition, .broadcast-dock.phase-active .laser-ignition { transform: translateX(-50%) scaleX(1); opacity: 1; }
+    .broadcast-dock.phase-active .laser-ignition { opacity: 0.35; transition: opacity 0.5s ease 0.3s; }
+    .broadcast-dock.phase-exit .laser-ignition { transform: translateX(-50%) scaleX(0); opacity: 0; transition: transform 0.35s cubic-bezier(0.7, 0, 0.84, 0) 0.28s, opacity 0.25s ease 0.35s; }
+    .banner-shell { position: absolute; left: 0; right: 0; bottom: 0; height: 164px; transform: translateY(105%); opacity: 0; transition: transform 0.58s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease; clip-path: polygon(0 18px, 24px 0, calc(50% - 140px) 0, calc(50% - 122px) 10px, calc(50% + 122px) 10px, calc(50% + 140px) 0, calc(100% - 24px) 0, 100% 18px, 100% 100%, 0 100%); background: var(--bezel-bg); box-shadow: 0 -10px 40px rgba(0, 229, 255, 0.22); }
+    .broadcast-dock.phase-active .banner-shell { transform: translateY(0); opacity: 1; }
+    .broadcast-dock.phase-exit .banner-shell { transform: translateY(108%); opacity: 0; transition: transform 0.48s cubic-bezier(0.7, 0, 0.84, 0) 0.14s, opacity 0.28s ease 0.24s; }
+    .broadcast-dock.glitch-hit .banner-shell { animation: rgbGlitch 0.32s steps(2, end) 1; }
+    @keyframes rgbGlitch { 0% { filter: drop-shadow(-4px 0 0 rgba(255,0,80,0.85)) drop-shadow(4px 0 0 rgba(0,229,255,0.9)) brightness(1.35); transform: translateY(0) translateX(-4px); } 35% { filter: drop-shadow(5px 0 0 rgba(0,229,255,0.95)) drop-shadow(-5px 0 0 rgba(255,0,80,0.75)) brightness(1.2); transform: translateY(0) translateX(4px); } 100% { filter: none; transform: translateY(0) translateX(0); } }
+    .bezel-border-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 15; }
+    .banner-bg-layer { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+    .uploaded-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .procedural-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(0,229,255,0.22) 0%, rgba(0,70,140,0.12) 45%, #050912 85%), linear-gradient(90deg, #040812 0%, #09182e 25%, #061428 50%, #0a1b34 75%, #040812 100%); }
+    .procedural-watermark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -48%); font-family: 'Teko', sans-serif; font-size: 165px; font-weight: 700; letter-spacing: 16px; color: rgba(0,229,255,0.16); -webkit-text-stroke: 1.5px rgba(0,229,255,0.35); text-shadow: 0 0 36px rgba(0,229,255,0.45); white-space: nowrap; }
+    .banner-tint { position: absolute; inset: 0; z-index: 3; background: linear-gradient(90deg, rgba(4,8,18,0.72) 0%, rgba(4,8,18,0.28) 45%, rgba(4,8,18,0.84) 100%); opacity: ${tintOp}; }
+    .banner-scanlines { position: absolute; inset: 0; z-index: 4; background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px); }
+    .spark-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; }
+    .metallic-sheen { position: absolute; top: 0; left: -45%; width: 32%; height: 100%; z-index: 7; background: linear-gradient(108deg, transparent 0%, rgba(0,229,255,0.06) 35%, rgba(255,255,255,0.22) 50%, rgba(0,229,255,0.06) 65%, transparent 100%); transform: skewX(-24deg); }
+    .broadcast-dock.phase-active .metallic-sheen { animation: sheenSweep 3.2s ease-in-out 0.7s infinite; }
+    @keyframes sheenSweep { 0% { left: -45%; } 52%, 100% { left: 130%; } }
+    .hold-progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0,229,255,0.15); z-index: 20; }
+    .hold-progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #00e5ff 0%, #fff 50%, #ff6b00 100%); box-shadow: 0 0 10px #00e5ff; transform-origin: left center; transform: scaleX(0); }
+    .left-char-slot { position: absolute; left: 26px; bottom: 0; width: 196px; height: 210px; z-index: 30; transform: translateX(-135%) scale(0.92); opacity: 0; transition: transform 0.62s cubic-bezier(0.22,1,0.36,1) 0.16s, opacity 0.35s ease 0.16s; filter: drop-shadow(0 0 16px rgba(0,229,255,0.65)); }
+    .left-char-slot svg, .left-char-slot img { width: 100%; height: 100%; object-fit: contain; object-position: bottom center; display: block; }
+    .broadcast-dock.phase-active .left-char-slot { transform: translateX(0) scale(1); opacity: 1; }
+    .broadcast-dock.phase-exit .left-char-slot { transform: translateX(-135%) scale(0.92); opacity: 0; transition: transform 0.45s cubic-bezier(0.64,0,0.78,0) 0.05s, opacity 0.3s ease 0.12s; }
+    .char-aura { position: absolute; inset: 14px 12px 0 12px; border-radius: 50%; background: radial-gradient(circle, rgba(0,229,255,0.5) 0%, rgba(0,140,255,0.18) 55%, transparent 72%); filter: blur(14px); z-index: -1; }
+    .info-plates-wrap { position: relative; z-index: 18; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 48px 10px ${showChar ? '240px' : '48px'}; }
+    .yt-plate { display: flex; align-items: center; gap: 16px; padding: 12px 28px 12px 18px; background: linear-gradient(105deg, rgba(6,13,26,0.92) 0%, rgba(11,24,46,0.84) 100%); border-left: 4px solid #ff1e1e; border-top: 1px solid rgba(0,229,255,0.35); border-bottom: 1px solid rgba(0,229,255,0.25); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); box-shadow: 0 8px 26px rgba(0,0,0,0.65); transform: translateX(-36px); opacity: 0; transition: transform 0.52s cubic-bezier(0.22,1,0.36,1) 0.48s, opacity 0.38s ease 0.48s; }
+    .broadcast-dock.phase-active .yt-plate { transform: translateX(0); opacity: 1; }
+    .broadcast-dock.phase-exit .yt-plate { transform: translateX(-32px); opacity: 0; transition: transform 0.28s ease, opacity 0.22s ease; }
+    .yt-icon-box { width: 50px; height: 36px; border-radius: 8px; background: linear-gradient(135deg, #ff2424 0%, #bd0000 100%); box-shadow: 0 0 16px rgba(255,30,30,0.7); display: flex; align-items: center; justify-content: center; }
+    .live-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px; background: rgba(255,24,24,0.18); border: 1px solid rgba(255,45,45,0.65); font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; color: #ff5757; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #ff2a2a; box-shadow: 0 0 8px #ff2a2a; animation: liveBlink 1.1s ease-in-out infinite; }
+    @keyframes liveBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .yt-channel-text { font-family: 'Teko', sans-serif; font-size: 58px; font-weight: 700; line-height: 0.82; letter-spacing: 2px; text-transform: uppercase; color: #fff; text-shadow: 0 0 14px rgba(0,229,255,0.8), 0 2px 0 rgba(0,0,0,0.9); margin-top: 4px; }
+    .ig-plate { display: flex; align-items: center; gap: 14px; padding: 14px 26px 14px 20px; background: linear-gradient(105deg, rgba(6,13,26,0.92) 0%, rgba(13,26,48,0.86) 100%); border-right: 4px solid var(--cyan); border-top: 1px solid rgba(0,229,255,0.4); border-bottom: 1px solid rgba(0,229,255,0.25); clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%, 0 16px); box-shadow: 0 8px 26px rgba(0,0,0,0.65); transform: translateX(36px); opacity: 0; transition: transform 0.52s cubic-bezier(0.22,1,0.36,1) 0.64s, opacity 0.38s ease 0.64s; }
+    .broadcast-dock.phase-active .ig-plate { transform: translateX(0); opacity: 1; }
+    .broadcast-dock.phase-exit .ig-plate { transform: translateX(32px); opacity: 0; transition: transform 0.28s ease, opacity 0.22s ease; }
+    .ig-icon-box { width: 38px; height: 38px; border-radius: 9px; background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); box-shadow: 0 0 14px rgba(220,39,67,0.6); display: flex; align-items: center; justify-content: center; }
+    .ig-kicker { font-family: 'Rajdhani', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: #00e5ff; }
+    .ig-handle-text { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 1.2px; color: #f0fdff; text-shadow: 0 0 10px rgba(0,229,255,0.5); }
+  </style>
+</head>
+<body>
+  <div id="broadcastDock" class="broadcast-dock">
+    <div class="laser-ignition"></div>
+    ${charMarkup}
+    <div class="banner-shell">
+      <div class="banner-bg-layer">${bgMarkup}</div>
+      <div class="banner-tint"></div>
+      <div class="banner-scanlines"></div>
+      <canvas id="sparkCanvas" class="spark-canvas"></canvas>
+      <div class="metallic-sheen"></div>
+      <svg class="bezel-border-svg" viewBox="0 0 1920 164" preserveAspectRatio="none">
+        <polyline points="0,18 24,0 820,0 838,10 1082,10 1100,0 1896,0 1920,18" fill="none" stroke="#00e5ff" stroke-width="3" />
+      </svg>
+      <div class="info-plates-wrap">
+        <div class="yt-plate">
+          <div class="yt-icon-box"><svg width="24" height="17" viewBox="0 0 24 17" fill="none"><path d="M9.6 12.2V4.8L16.2 8.5L9.6 12.2Z" fill="#FFF" /></svg></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;"><span class="live-pill"><span class="live-dot"></span>LIVE</span><span style="font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:2px;color:rgba(0,229,255,0.85);">YOUTUBE GAMING</span></div>
+            <div class="yt-channel-text">${ytText}</div>
+          </div>
+        </div>
+        <div class="ig-plate">
+          <div class="ig-icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></div>
+          <div><div class="ig-kicker">FOLLOW ON INSTAGRAM</div><div class="ig-handle-text">${igText}</div></div>
+        </div>
+      </div>
+      <div class="hold-progress-track"><div id="holdProgressFill" class="hold-progress-fill"></div></div>
+    </div>
+  </div>
+  <script>
+    const dock = document.getElementById('broadcastDock');
+    const fill = document.getElementById('holdProgressFill');
+    const canvas = document.getElementById('sparkCanvas');
+    const ctx = canvas.getContext('2d');
+    const HOLD_MS = ${holdMs};
+    const COOLDOWN_MS = ${cooldownMs};
+    let sparks = [];
+
+    function resize() { canvas.width = window.innerWidth; canvas.height = 164; }
+    function makeSpark() {
+      const cyan = Math.random() > 0.28;
+      return { x: Math.random() * canvas.width, y: canvas.height + 10, vx: (Math.random() - 0.5) * 1.1, vy: -(0.6 + Math.random() * 1.6), size: 1.3 + Math.random() * 2.4, alpha: 0.45 + Math.random() * 0.55, color: cyan ? '#00e5ff' : '#ff7b00' };
+    }
+    function loopSparks() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < sparks.length; i++) {
+        const s = sparks[i];
+        s.x += s.vx; s.y += s.vy; s.alpha -= 0.004;
+        if (s.y < -10 || s.alpha <= 0) { sparks[i] = makeSpark(); continue; }
+        ctx.save(); ctx.globalAlpha = s.alpha; ctx.fillStyle = s.color; ctx.shadowColor = s.color; ctx.shadowBlur = 8;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+      requestAnimationFrame(loopSparks);
+    }
+
+    function runCycle() {
+      dock.classList.remove('phase-ignite', 'phase-active', 'phase-exit', 'glitch-hit');
+      fill.style.transition = 'none'; fill.style.transform = 'scaleX(1)';
+      void dock.offsetWidth;
+      dock.classList.add('phase-ignite');
+      setTimeout(() => dock.classList.add('phase-active', 'glitch-hit'), 300);
+      setTimeout(() => dock.classList.remove('glitch-hit'), 650);
+      setTimeout(() => { fill.style.transition = 'transform ' + HOLD_MS + 'ms linear'; fill.style.transform = 'scaleX(0)'; }, 950);
+      setTimeout(() => { dock.classList.remove('phase-active'); dock.classList.add('phase-exit'); }, 950 + HOLD_MS);
+      setTimeout(() => dock.classList.remove('phase-ignite', 'phase-exit'), 950 + HOLD_MS + 750);
+      setTimeout(runCycle, 950 + HOLD_MS + 750 + COOLDOWN_MS);
+    }
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('load', () => {
+      resize();
+      sparks = Array.from({ length: 48 }, () => { const s = makeSpark(); s.y = Math.random() * canvas.height; return s; });
+      loopSparks();
+      setTimeout(runCycle, 300);
+    });
+  <\/script>
+</body>
+</html>`;
+
+      const blob = new Blob([obsHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'busted-bottom-banner-obs.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded busted-bottom-banner-obs.html!');
+    });
+
+    // Boot Studio
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      initSparks();
+      animateSparks();
+      updateBannerFraming();
+      setTimeout(runBroadcastCycle, 250);
+    });
+  </script>
+</body>
+</html>
